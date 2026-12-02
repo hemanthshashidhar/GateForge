@@ -1,0 +1,38 @@
+listen: 127.0.0.1:8080
+admin: 127.0.0.1:9091
+body_bytes: 1048576
+health: {path: /health, interval: 500ms, timeout: 400ms, fail: 2, recover: 1}
+breaker: {fail: 3, probes: 1, window: 5s, cooldown: 2s}
+pools:
+  main:
+    algorithm: round_robin
+    limit: 64
+    nodes:
+      - {id: a, url: 'http://127.0.0.1:8101', weight: 3}
+      - {id: b, url: 'http://127.0.0.1:8102', weight: 1}
+  weighted:
+    algorithm: weighted
+    limit: 64
+    nodes:
+      - {id: a, url: 'http://127.0.0.1:8101', weight: 3}
+      - {id: b, url: 'http://127.0.0.1:8102', weight: 1}
+  least:
+    algorithm: least_active
+    limit: 64
+    nodes:
+      - {id: a, url: 'http://127.0.0.1:8101', weight: 1}
+      - {id: b, url: 'http://127.0.0.1:8102', weight: 1}
+routes:
+  - {id: weighted, path: /weighted, match: exact, pool: weighted, timeout: 1s}
+  - {id: least, path: /least, match: exact, pool: least, timeout: 1s}
+  - {id: private, path: /private, match: exact, pool: main, timeout: 1s, key_env: GATEFORGE_API_KEY}
+  - {id: resilient, path: /resilient, match: exact, pool: main, timeout: 1s, retries: 1}
+  - {id: api, path: /api, match: prefix, pool: main, rewrite: /, timeout: 2s}
+  - id: limited
+    path: /limited
+    match: exact
+    pool: main
+    timeout: 1s
+    rate: {per_second: 1, burst: 2, clients: 1024, idle: 1m}
+
+  - {id: asset, path: /asset, match: exact, method: GET, pool: main, timeout: 1s, cache: {entries: 32, bytes: 65536, body_bytes: 8192, ttl: 5s}}

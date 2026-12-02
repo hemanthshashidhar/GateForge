@@ -1,0 +1,51 @@
+name: gateforge
+x-demo: &demo
+  image: gateforge:local
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+services:
+  gateway:
+    build: .
+    <<: *demo
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:9091:9091"]
+    environment:
+      GATEFORGE_ADMIN_KEY: local-admin-example
+      GATEFORGE_API_KEY: ${GATEFORGE_API_KEY:-local-api-example}
+    healthcheck:
+      test: ["CMD", "/gateforge", "probe", "http://127.0.0.1:9091/status"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  a:
+    <<: *demo
+    entrypoint: ["/backend"]
+    command: ["-id", "1", "-listen", "0.0.0.0:8101", "-control", "0.0.0.0:8201"]
+    ports: ["127.0.0.1:8101:8101", "127.0.0.1:8201:8201"]
+    healthcheck:
+      test: ["CMD", "/gateforge", "probe", "http://127.0.0.1:8101/health"]
+      interval: 5s
+  b:
+    <<: *demo
+    entrypoint: ["/backend"]
+    command: ["-id", "2", "-listen", "0.0.0.0:8102", "-control", "0.0.0.0:8202"]
+    ports: ["127.0.0.1:8102:8102", "127.0.0.1:8202:8202"]
+    healthcheck:
+      test: ["CMD", "/gateforge", "probe", "http://127.0.0.1:8102/health"]
+      interval: 5s
+  prometheus:
+    image: docker.io/prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=1d", "--storage.tsdb.retention.size=128MB"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro,z"]
+  grafana:
+    image: docker.io/grafana/grafana:12.1.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-local-grafana-example}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro,z
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro,z

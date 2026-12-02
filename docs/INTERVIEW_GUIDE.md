@@ -1,0 +1,27 @@
+# Interview walkthrough
+
+## Five minutes with the system
+
+| Time | Action | Point to explain |
+|---|---|---|
+| 0:00–0:45 | Start the stack beforehand. Show config/local.yaml and curl /api/items. | Client selects a route, operator selects a pool. Rewriting preserves the suffix. |
+| 0:45–1:30 | Run python3 scripts/demo.py. Show the three distribution lines. | Weighted scheduling and least-active reservations have different objectives. |
+| 1:30–2:30 | Follow the demo's health exclusion, deadline and circuit recovery lines. Open /upstreams with an admin credential. | Probe outcomes control reachability; real application outcomes control the breaker. |
+| 2:30–3:20 | Open Grafana's GateForge traffic dashboard and run the load harness. | Observe rate, latency buckets, traffic distribution and live active counts. Low sample rates make percentiles noisy. |
+| 3:20–4:10 | Show TestBreaker and TestCancellationAndDeadline. | Generation tags reject stale completions, and context cancellation returns a reservation. |
+| 4:10–5:00 | Show BENCHMARKS.md, including the direct baseline and hardware. | Explain where the load generator competes for CPU and how to isolate it in a follow-up experiment. |
+
+## Ten technical questions
+
+1. **Where does target authority come from, and why is this an API gateway?** A forward proxy acts for a client choosing a destination. Here an administrator binds each route to a pool of fixed origins. The reverse proxy forwards on behalf of those services. Routing, authentication, rate policy and observability add gateway responsibilities beyond balancing.
+2. **Does a pooled TCP connection equal one active request?** No. HTTP keep-alive reuses a TCP connection across exchanges, and HTTP/2 can multiplex them. The shared Transport owns sockets. The scheduler counts admitted requests until the body finishes, so least-active measures local outstanding work independently of socket count.
+3. **Why lock the scheduler on a concurrent server?** Selection and reservation are one compound decision. Concurrent handlers can overlap, and on different cores run in parallel. Independent atomic counters alone can let several callers select the same last free slot. The pool mutex covers the decision and releases before I/O. Keeping a single pool lock at a time avoids lock-order cycles and deadlocks.
+4. **When do the balancing algorithms diverge?** Round robin rotates over eligible nodes. Smooth weighting accumulates capacity shares across decisions. Least-active favors a node with fewer outstanding requests and rotates ties. A slow streaming response can hold an active slot long after its headers arrive. Different replicas see different active counts.
+5. **Why choose a token bucket, and what happens when the identity table fills?** Tokens permit a configured burst while bounding long-run admission rate. A leaky-bucket queue would smooth output but add waiting requests and latency. A new IP fails closed at table capacity. Per-IP idle expiry eventually frees space. A distributed limit would require atomic shared accounting and an explicit fail-open versus fail-closed policy on store outages.
+6. **How can an old success appear after a breaker reopens?** Concurrent requests finish out of order. Each lease carries a generation. Crossing states increments it, so an old completion releases capacity but cannot close the new circuit. Half-open success plus in-flight reservations is bounded by the probe cohort.
+7. **Can green health probes coexist with an open circuit?** Yes. A shallow health endpoint can return 200 while a real application dependency fails. Active health excludes unreachable services; passive breaker accounting isolates failed real operations. Recovery requires both active eligibility and a successful probe cohort.
+8. **Why can retrying a POST duplicate a write even if the caller saw a timeout?** The server might have committed before the response was lost. Idempotency concerns effects at the origin. GateForge retries only bodyless GET/HEAD, with exponential full jitter, one overall deadline, alternate nodes and a shared retry budget. Those controls limit retry storms. A bulkhead returns 503 as backpressure when active capacity is exhausted.
+9. **Why can throughput plateau while latency rises?** The load generator, proxy, logs and backends share two CPU cores in the recorded run. With more outstanding requests, scheduler and socket waits can grow faster than completed work. Compare p95 with requests per second and check process CPU before assigning a bottleneck. Histograms include failures, and status counters distinguish 429, upstream errors and successful responses by class plus limiter counters.
+10. **What changes when you add a second gateway instance?** Routing rules can be identical, but limiter tokens, breaker generations, health observations, active counts and cached representations are independent. Aggregate Prometheus counters across instances and sum histogram buckets before calculating quantiles. Global admission and coordinated cache invalidation introduce shared state and new failure modes.
+
+The project omits a custom web console because Grafana already queries the live measurements. It uses a bounded linear matcher because route count is capped and the implementation can be measured directly. A radix tree and a distributed limiter are defensible extensions when route scale or cross-replica policy justifies their complexity.

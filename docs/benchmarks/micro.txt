@@ -1,0 +1,18 @@
+goos: linux
+goarch: amd64
+pkg: gateforge/internal/gateway
+cpu: AMD A4-9125 RADEON R3, 4 COMPUTE CORES 2C+2G
+BenchmarkMatch-2     	 5945078	       192.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatch-2     	 5738589	       194.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMatch-2     	 6072775	       169.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLimit-2     	 1859823	       554.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLimit-2     	 2952769	       379.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLimit-2     	 3202218	       381.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSelect-2    	 1890088	      1165 ns/op	      24 B/op	       1 allocs/op
+BenchmarkSelect-2    	 1540512	       781.1 ns/op	      24 B/op	       1 allocs/op
+BenchmarkSelect-2    	 1668633	       714.0 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCircuit-2   	131814270	         8.689 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCircuit-2   	130914096	         8.586 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCircuit-2   	145903513	         7.805 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	gateforge/internal/gateway	14.789s

@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: GateForge
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

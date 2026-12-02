@@ -1,0 +1,187 @@
+{
+  "uid": "gateforge",
+  "title": "GateForge traffic",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "id": 1,
+      "title": "Responses per second",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gateforge_prom"
+      },
+      "targets": [
+        {
+          "expr": "sum by (class) (rate(gateforge_requests_total[1m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 2,
+      "title": "Route latency p50 / p95 (seconds)",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gateforge_prom"
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le,route) (rate(gateforge_request_seconds_bucket[1m])))",
+          "refId": "A",
+          "legendFormat": "p50 {{route}}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le,route) (rate(gateforge_request_seconds_bucket[1m])))",
+          "refId": "B",
+          "legendFormat": "p95 {{route}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 3,
+      "title": "Upstream admissions per second",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gateforge_prom"
+      },
+      "targets": [
+        {
+          "expr": "sum by (pool,node) (rate(gateforge_selections_total[1m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 4,
+      "title": "Active requests",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gateforge_prom"
+      },
+      "targets": [
+        {
+          "expr": "gateforge_active",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 5,
+      "title": "Active health (1 = healthy)",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gateforge_prom"
+      },
+      "targets": [
+        {
+          "expr": "gateforge_healthy",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 6,
+      "title": "Breaker (0 closed, 1 open, 2 half-open)",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gateforge_prom"
+      },
+      "targets": [
+        {
+          "expr": "gateforge_circuit",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 7,
+      "title": "Rate-limited requests per second",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gateforge_prom"
+      },
+      "targets": [
+        {
+          "expr": "rate(gateforge_limited_total[1m])",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 8,
+      "title": "Retries per second",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "gateforge_prom"
+      },
+      "targets": [
+        {
+          "expr": "rate(gateforge_retries_total[1m])",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

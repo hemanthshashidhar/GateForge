@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 2s
+scrape_configs:
+  - job_name: gateforge
+    authorization:
+      credentials: local-admin-example
+    static_configs:
+      - targets: ['gateway:9091']

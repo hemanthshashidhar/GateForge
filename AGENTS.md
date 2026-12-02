@@ -1,0 +1,1 @@
+Run gofmt, go vet ./..., go test ./... and go test -race ./... after behavioral changes. Keep network tests on loopback. Preserve immutable route definitions, bounded admission and exactly-once upstream release. Update docs/STATUS.md when verification changes.
