@@ -4,7 +4,7 @@
 
 The requested initial portfolio implementation is built and verified locally. It includes routing, proxying, three load balancers, bounded request admission, token buckets, per-upstream breakers and active health checks, safe GET/HEAD retries, optional public response caching, API key authentication, protected administration, Prometheus metrics, Grafana provisioning, demo services, Compose packaging, CI, benchmarks and the requested engineering guides.
 
-The repository remains uncommitted. No remote CI workflow was run. This checkpoint reports local verification only.
+The implementation is committed and pushed to `https://github.com/hemanthshashidhar/GateForge` on `master` at `8ee2cc87b2fdc769a6fe05399346761bab14cae5`. No remote CI workflow was run. This checkpoint reports local verification only.
 
 ## Verification completed 2026-12-02
 
@@ -26,4 +26,4 @@ The repository remains uncommitted. No remote CI workflow was run. This checkpoi
 
 ## Resume
 
-Run `make check`, `go test -count=1 ./...`, `go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...`, and `go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...` after behavioral changes. Use `docker compose up -d --build --wait` and `python3 scripts/demo.py && python3 scripts/monitoring.py` to repeat the local acceptance run. The host used for the last verification did not have Go on PATH, so Go commands were run in the `gateforge-build` Go 1.27.4 container.
+Run `make check`, `go test -count=1 ./...`, `go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...`, and `go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...` after behavioral changes. Use `docker compose up -d --build --wait` and `python3 scripts/demo.py && python3 scripts/monitoring.py` to repeat the local acceptance run. The host used for the last verification did not have Go on PATH, so Go commands were run in the `gateforge-build` Go 1.27.4 container. The Compose stack was stopped after verification. Continue from this checkpoint for the next session.
