@@ -4,7 +4,7 @@
 
 The requested initial portfolio implementation is built and verified locally. It includes routing, proxying, three load balancers, bounded request admission, token buckets, per-upstream breakers and active health checks, safe GET/HEAD retries, optional public response caching, API key authentication, protected administration, Prometheus metrics, Grafana provisioning, demo services, Compose packaging, CI, benchmarks and the requested engineering guides.
 
-The implementation is committed and pushed to `https://github.com/hemanthshashidhar/GateForge` on `master` at `8ee2cc87b2fdc769a6fe05399346761bab14cae5`. GitHub Actions run `46933541327` passed on 2026-12-02. It completed the Go checks and the Compose demo/monitoring steps. GitHub warned that checkout v4 and setup-go v5 used Node 20 and were being forced onto Node 24. The workflow now uses checkout v7 and setup-go v7. That workflow update is awaiting its own remote run.
+The implementation is committed and pushed to `https://github.com/hemanthshashidhar/GateForge` on `master` at `8ee2cc87b2fdc769a6fe05399346761bab14cae5`. GitHub Actions run `46933541327` passed on 2026-12-02. It completed the Go checks and the Compose demo/monitoring steps. GitHub warned that checkout v4 and setup-go v5 used Node 20 and were being forced onto Node 24. The workflow now uses checkout v7 and setup-go v7. GitHub Actions run `47069470704` passed on 2026-12-03 in 2m12s with no action runtime deprecation warning.
 
 ## Verification completed 2026-12-02
 
